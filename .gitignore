@@ -5,6 +5,7 @@
 Backend/Database/data/ 
 # Rust Backend
 target/
+Cargo.lock
 
 # .NET C# Backend
 ## Ignore build output and packages
