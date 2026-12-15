@@ -6,8 +6,8 @@ edition = "2024"
 [dependencies]
 tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread"] }
 sqlx = { version = "0.9.1", features = ["runtime-tokio", "tls-native-tls", "mysql", "chrono"] }
-tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["std", "fmt", "json", "env-filter"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["std", "fmt", "json", "env-filter"] }
 serde = { version = "1.0.229", features = ["derive"] }
 
 mockall = "0.15.0"
