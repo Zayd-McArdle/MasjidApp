@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM rust:latest AS builder
+FROM rust:latest@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f AS builder
 
 # 1. First copy the library
 WORKDIR /lib
@@ -23,7 +23,7 @@ RUN cargo build --release
 RUN ls -la /app/target/release/
 
 # Stage 2: Runtime
-FROM debian:stable-slim
+FROM debian:stable-slim@sha256:09afc6087a444deec19abd798c3329eb75ced50e45e37455e4fe638ef4bc84db
 RUN apt-get update && apt-get install -y libssl3
 COPY --from=builder /app/target/release/masjid_app_admin_manager_api /usr/local/bin/
 EXPOSE 3000
