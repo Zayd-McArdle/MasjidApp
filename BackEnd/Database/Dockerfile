@@ -1,4 +1,4 @@
-FROM mysql:latest
+FROM mysql:latest@sha256:fc2e8fbc84d4faa389a761fa6033df1b4a40b21b4dc50b69eb5c2a8b0ac8adc3
 
 # Set environment variables for MySQL setup
 ENV MYSQL_DATABASE=masjidappdatabase
