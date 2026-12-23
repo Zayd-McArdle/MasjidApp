@@ -1,9 +1,12 @@
 use async_trait::async_trait;
 use std::io::ErrorKind;
+use tokio::io::AsyncWriteExt;
 
 use crate::shared::services::file_management::{
+    feature_directory::DeletionDirectory,
     file_deletion::{error::FileDeletionError, service::FileDeletionService},
     file_upload::{error::FileUploadError, service::FileUploadService},
+    upload_directory::UploadDirectory,
 };
 
 const BAD_PATH_CHARS: &'static [char] = &['<', '>', ':', '"', '|', '?', '*'];
@@ -13,48 +16,34 @@ pub(super) struct FileManagementServiceImpl;
 
 #[async_trait]
 impl FileUploadService for FileManagementServiceImpl {
-    async fn upload(&self, files: Vec<&[u8]>) -> Result<(), FileUploadError> {
-        todo!()
+    async fn upload(&self, upload_directory: UploadDirectory) -> Result<(), FileUploadError> {
+        let path = upload_directory.get_path();
+        if matches!(std::fs::exists(&path), Ok(false)) {
+            tokio::fs::create_dir_all(&path).await?;
+        }
+        let file_id: u64 = 1;
+        for file in upload_directory.files {
+            let file_path = upload_directory.get_file_path(&file_id.to_string());
+            let new_file = tokio::fs::File::create_new(file_path).await?;
+            new_file.write_all(&file).await;
+            new_file.flush().await;
+        }
+        Ok(())
     }
-}
-#[inline]
-fn is_bad_path(path: &str) -> bool {
-    path.is_empty() || path.contains(BAD_PATH_CHARS) || path.ends_with(BAD_END_PATH_CHARS)
 }
 #[async_trait]
 impl FileDeletionService for FileManagementServiceImpl {
-    async fn delete(&self, dir: &str, ids: &[u64]) -> Result<(), FileDeletionError> {
-        match (is_bad_path(dir), ids.is_empty()) {
-            (true, true) => Err(FileDeletionError::InvalidInput {
-                invalid_path: Some(dir.to_owned()),
-                invalid_ids: Some(ids.to_owned()),
-            }),
-            (true, false) => Err(FileDeletionError::InvalidInput {
-                invalid_path: Some(dir.to_owned()),
-                invalid_ids: None,
-            }),
-            (false, true) => Err(FileDeletionError::InvalidInput {
-                invalid_path: None,
-                invalid_ids: Some(ids.to_owned()),
-            }),
-            (false, false) => Ok(()),
-        }?;
-        let paths: Box<[String]> = ids
-            .into_iter()
-            .map(move |id| format!("{dir}/{id}"))
-            .filter(move |path| matches!(std::fs::exists(path), Ok(true)))
-            .collect();
+    async fn delete(&self, feature_directory: DeletionDirectory) -> Result<(), FileDeletionError> {
+        let paths: Box<[String]> =
+            feature_directory
+                .try_into()
+                .map_err(|_| FileDeletionError::InvalidInput {
+                    invalid_ids: None,
+                    invalid_path: Some("".to_owned()),
+                })?;
         for path in paths {
             tracing::debug!(directory_path = ?path, "deleting directory");
-            if let Err(err) = tokio::fs::remove_dir_all(&path).await {
-                if err.kind() == ErrorKind::NotADirectory {
-                    tracing::debug!(file_path = ?path, "deleting file");
-                    tokio::fs::remove_dir(&path).await?;
-                    tracing::info!(file_path = ?path, "deleted file successfully");
-                }
-                tracing::warn!(error = ?err, "failed to delete directory");
-                return Err(FileDeletionError::from(err));
-            }
+            tokio::fs::remove_dir_all(&path).await?;
             tracing::info!(directory_path = ?path, "deleted directory successfully");
         }
         Ok(())
@@ -111,12 +100,18 @@ mod tests {
             eprintln!("{}", test_case.description);
             let service = FileManagementServiceImpl;
             if test_case.dir.starts_with(good_path) {
-                std::fs::create_dir(good_path);
+                std::fs::create_dir(good_path).unwrap();
                 if test_case.dir == good_path_with_file {
-                    std::fs::File::create(&good_path_with_file);
+                    std::fs::File::create(&good_path_with_file).unwrap();
                 }
             }
             let actual_result = service.delete(test_case.dir, test_case.ids).await;
+            if test_case.dir.starts_with(good_path) {
+                if test_case.dir == good_path_with_file {
+                    std::fs::remove_file(good_path_with_file).unwrap();
+                }
+                std::fs::remove_dir(good_path).unwrap();
+            }
             assert_eq!(test_case.expected_result, actual_result);
         }
     }

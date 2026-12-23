@@ -52,6 +52,7 @@ use masjid_app_api_library::shared::data_access::db_providers::in_memory_db_prov
 use masjid_app_api_library::shared::data_access::db_providers::normal_db_provider::NormalDbProvider;
 use masjid_app_api_library::shared::data_access::repository_management::repository_mode::RepositoryMode;
 use masjid_app_api_library::shared::logging::logging;
+use masjid_app_api_library::shared::services::file_management::file_deletion::service::new_file_deletion_service;
 use masjid_app_api_library::shared::services::hashing::providers::HashingProvider;
 use masjid_app_api_library::shared::services::hashing::r#trait::new_hashing_service;
 use masjid_app_api_library::shared::types::app_state::ServiceAppState;
@@ -176,6 +177,7 @@ async fn map_feedback() -> Router {
             new_feedback_admin_repository(RepositoryMode::Normal(NormalDbProvider::MySql)).await,
             new_feedback_admin_repository(RepositoryMode::InMemory(InMemoryDbProvider::Redis))
                 .await,
+            new_file_deletion_service()
         ),
     };
 
