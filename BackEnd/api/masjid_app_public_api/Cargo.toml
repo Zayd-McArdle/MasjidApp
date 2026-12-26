@@ -10,7 +10,7 @@ tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread"] }
 sqlx = { version = "0.9.1", features = ["runtime-tokio", "tls-native-tls", "mysql", "chrono"] }
 serde = { version = "1.0.229", features = ["derive"] }
 validator = { version = "0.21.0", features = ["derive"] }
-async-trait = "0.1.92"
+async-trait = "0.1.95"
 mockall = "0.15.0"
 tracing = "0.1.44"
 [[bin]]

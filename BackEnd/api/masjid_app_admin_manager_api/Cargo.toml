@@ -15,7 +15,7 @@ chrono = { version = "0.4.46", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.157"
 validator = { version = "0.21.0", features = ["derive"] }
-async-trait = "0.1.92"
+async-trait = "0.1.95"
 mockall = "0.15.0"
 jsonwebtoken = { version = "12.0.0", features = ["aws_lc_rs"] }
 tracing = "0.1.44"
