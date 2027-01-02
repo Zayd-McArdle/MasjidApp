@@ -316,4 +316,24 @@ BEGIN
     DELETE FROM imam_question WHERE id = p_id;
 END //
 
+
+CREATE PROCEDURE IF NOT EXISTS get_feedback(IN p_title VARCHAR(50),
+                                            IN p_feedback_type VARCHAR(40),
+                                            IN p_date_of_feedback TIMESTAMP)
+BEGIN
+    SELECT fd.id,
+        fd.title,
+        fd.feedback_type,
+        fd.date_of_feedback,
+        fi.file_name,
+        fi.content
+    FROM feedbacks fd 
+        LEFT JOIN files 
+        ON fd.id = fi.feedback_id
+    WHERE (p_title IS NULL OR title = p_title)
+        AND (p_feedback_type IS NULL OR feedback_type = p_feedback_type)
+        AND (p_date_of_feedback IS NULL OR date_of_feedback = p_date_of_feedback)
+    ORDER BY date_of_feedback DESC
+END //
+
 DELIMITER ;

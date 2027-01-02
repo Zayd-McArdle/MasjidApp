@@ -49,3 +49,27 @@ CREATE TABLE IF NOT EXISTS imam_question (
         (imam_name IS NOT NULL AND answer IS NOT NULL AND date_answered IS NOT NULL)
     )
 );
+
+CREATE TABLE IF NOT EXISTS feedbacks (
+    id INT NOT NULL AUTO_INCREMENT,
+    title VARCHAR(50) NOT NULL,
+    feedback_type VARCHAR(40) NOT NULL,
+    details VARCHAR(500) NOT NULl,
+    date_of_feedback TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+);
+
+CREATE TABLE IF NOT EXISTS files (
+    id INT NOT NULL AUTO_INCREMENT,
+    file_name VARCHAR(1000),
+    file_type VARCHAR(20),
+    content LONGBLOB,
+    event_id INT, 
+    feedback_id INT,
+    CONSTRAINT fk_file_event 
+        FOREIGN KEY (event_id) 
+        REFERENCES events (id)
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_file_feedback
+        FOREIGN KEY (feedback_id)
+        REFERENCES feedbacks (id)
+);
